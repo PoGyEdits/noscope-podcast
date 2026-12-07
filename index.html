@@ -140,8 +140,26 @@ button{font:inherit;color:inherit}
 .toast{display:flex;align-items:center;gap:10px;padding:12px 18px;border-radius:12px;background:var(--violet-500);color:#fff;font:600 16px/1.2 var(--font-ui);box-shadow:var(--shadow-pop),0 0 32px rgba(167,0,255,.5);animation:tin 320ms var(--ease-out)}
 @keyframes tin{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none}}
 .flash{animation:flash 1.2s var(--ease) 2}
-@keyframes flash{0%,100%{box-shadow:var(--shadow-card)}50%{box-shadow:0 0 0 2px var(--violet-400),0 0 40px rgba(167,0,255,.45)}}
+@keyframes flash{0%,100%{box-shadow:var(--shadow-card)}50%{box-shadow:0 0 0 3px #ff1a1a,0 0 40px rgba(255,26,26,.5)}}
 
+
+/* BIG RED ALERT */
+.alert{display:none;position:sticky;top:72px;z-index:15;background:#ff1a1a;color:#fff;text-align:center;padding:36px 24px;min-height:34vh;flex-direction:column;align-items:center;justify-content:center;gap:16px;border-bottom:6px solid #8b0000;animation:pulse 1s ease-in-out infinite}
+.alert.show{display:flex}
+.alert .big{font:800 clamp(40px,8vw,110px)/1 var(--font-display);letter-spacing:-.02em;text-transform:uppercase;overflow-wrap:anywhere}
+.alert .big svg{width:.8em;height:.8em;vertical-align:-.08em;margin-right:.15em;stroke-width:2.4}
+.alert .next{font:700 clamp(18px,2.4vw,28px)/1.2 var(--font-ui);opacity:.95}
+.alert .x{background:rgba(0,0,0,.25);border:2px solid rgba(255,255,255,.6);color:#fff;font:700 16px/1 var(--font-ui);padding:10px 14px;border-radius:8px;cursor:pointer}
+.alert .x:hover{background:rgba(0,0,0,.45)}
+@keyframes pulse{0%,100%{background:#ff1a1a}50%{background:#c80000}}
+.hand-btn.on{background:#ff1a1a!important;border-color:#ff8080!important;box-shadow:0 0 0 8px rgba(255,26,26,.25),0 0 48px rgba(255,26,26,.6)!important}
+.stage.raised{border-color:#ff1a1a;box-shadow:0 0 0 1px #ff1a1a,0 8px 28px rgba(255,26,26,.3)}
+.stage.raised::before{background:linear-gradient(to top,rgba(200,0,0,.55) 0%,rgba(120,0,0,.2) 40%,rgba(10,10,12,0) 80%)}
+.row.first{background:rgba(255,26,26,.16);border-color:#ff1a1a}
+.row.first .rank{color:#ff4d4d}
+.badge.violet{background:#ff1a1a}
+.chip.hand{border-color:#ff1a1a;background:rgba(255,26,26,.18)}
+@media (prefers-reduced-motion:reduce){.alert{animation:none}}
 @media (hover:none){.hint{display:none}}
 @media (max-width:900px){
   .wrap{grid-template-columns:1fr;padding:16px;gap:16px}
@@ -179,6 +197,12 @@ button{font:inherit;color:inherit}
     <span class="conn" id="conn"><i></i><span>Připojuji…</span></span>
   </div>
 </header>
+
+<div class="alert" id="alert" role="alert">
+  <div class="big"><svg class="icon"><use href="#i-hand"/></svg><span id="alertName"></span></div>
+  <div class="next" id="alertNext"></div>
+  <button class="x" id="alertX">Stáhnout ruku</button>
+</div>
 
 <main class="wrap">
   <div class="col">
@@ -308,6 +332,15 @@ button{font:inherit;color:inherit}
       $("stageTitle").textContent = "Chceš něco říct?";
       $("stageSub").textContent = "Klikni na ruku a ostatní hned uvidí, že se hlásíš. Až domluvíš, klikni znovu.";
     }
+    // big red alert
+    const al = $("alert");
+    al.classList.toggle("show", queue.length > 0);
+    if (queue.length) {
+      const f = queue[0];
+      $("alertName").textContent = f.id === myId ? "Hlásíš se ty" : `${f.name} se hlásí`;
+      $("alertNext").textContent = queue.length > 1 ? "Dál: " + queue.slice(1).map(p => p.id === myId ? "ty" : p.name).join(", ") : "";
+      $("alertX").onclick = () => f.id === myId ? setHand(false) : send("cmd", { type: "lower", target: f.id, by: myName });
+    }
     // queue
     const q = $("queue"); q.replaceChildren();
     $("queueSub").textContent = queue.length ? `${queue.length} ${queue.length === 1 ? "člověk se hlásí" : queue.length < 5 ? "lidi se hlásí" : "lidí se hlásí"}` : "Kdo se hlásí, podle času";
@@ -410,7 +443,7 @@ button{font:inherit;color:inherit}
           if (myName && peersReady) addMsg({ id: `j-${id}-${Math.floor(Date.now() / 60000)}`, sys: true, name: data.name, text: "je ve studiu", t: Date.now() });
         }
         if (data.hand && (!prev || !prev.hand) && peersReady && Date.now() - data.hand < 30000) {
-          toast(`${data.name} se hlásí o slovo`); ding(); flashTitle(`${data.name} se hlásí o slovo`);
+          ding(); flashTitle(`${data.name} se hlásí o slovo`);
           $("queue").parentElement.classList.remove("flash"); void $("queue").offsetWidth; $("queue").parentElement.classList.add("flash");
         }
         peers.set(id, data); render();
