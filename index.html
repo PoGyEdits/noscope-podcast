@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>NOSCOPE Podcast — Hlásím se</title>
+<link rel="icon" href="noscope-mark-512.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;500;600;700&family=Poppins:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --violet-50:#f7ecff;--violet-200:#dfb0ff;--violet-300:#cd71fe;--violet-400:#b93cff;--violet-500:#a700ff;--violet-600:#8f00da;--violet-800:#4e0077;--violet-900:#2a0040;
+  --ink-950:#0a0a0c;--ink-900:#0e0e11;--ink-850:#131316;--ink-800:#17171b;--ink-750:#1d1d22;--ink-700:#26262c;--ink-600:#33333a;--ink-400:#6e6e79;--ink-300:#9a9aa4;--ink-100:#e4e4e8;
+  --live-500:#3ddc84;--live-bg:rgba(61,220,132,.12);--border-live:rgba(61,220,132,.55);
+  --transfer-500:#ff4d4d;
+  --surface-page:var(--ink-950);--surface-card:var(--ink-850);--surface-raised:var(--ink-800);--surface-violet-soft:rgba(167,0,255,.14);
+  --text-strong:#fff;--text-body:var(--ink-100);--text-muted:var(--ink-300);--text-faint:var(--ink-400);--text-accent:var(--violet-300);
+  --border-hairline:rgba(255,255,255,.07);--border-card:#232329;--border-strong:#33333a;--border-violet:rgba(167,0,255,.55);
+  --shadow-card:0 1px 2px rgba(0,0,0,.4);--shadow-pop:0 16px 40px rgba(0,0,0,.6);
+  --shadow-violet:0 0 0 1px rgba(167,0,255,.4),0 8px 28px rgba(167,0,255,.22);
+  --ring-focus:0 0 0 2px var(--ink-950),0 0 0 4px var(--violet-400);
+  --font-ui:"Source Sans 3","Segoe UI",system-ui,-apple-system,sans-serif;
+  --font-display:"Poppins","Source Sans 3",system-ui,sans-serif;
+  --ease:cubic-bezier(.4,0,.2,1);--ease-out:cubic-bezier(.16,1,.3,1);
+  --t-hover:background-color 140ms var(--ease),color 140ms var(--ease),border-color 140ms var(--ease),opacity 140ms var(--ease);
+}
+*,*::before,*::after{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:var(--surface-page);color:var(--text-body);font:400 16px/1.45 var(--font-ui);-webkit-font-smoothing:antialiased}
+h1,h2,h3{font-family:var(--font-display);color:var(--text-strong);margin:0;letter-spacing:-.02em}
+button{font:inherit;color:inherit}
+:focus-visible{outline:none;box-shadow:var(--ring-focus)}
+::selection{background:var(--violet-500);color:#fff}
+.icon{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+
+/* Top bar */
+.nav{position:sticky;top:0;z-index:20;height:72px;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:0 24px;background:rgba(10,10,12,.86);backdrop-filter:saturate(140%) blur(12px);-webkit-backdrop-filter:saturate(140%) blur(12px);border-bottom:1px solid var(--border-hairline)}
+.nav-left{font:500 15px/1 var(--font-ui);color:var(--text-muted);display:flex;align-items:center;gap:10px}
+.nav-left b{color:var(--text-strong);font-weight:600}
+.nav img{height:24px;display:block}
+.nav-right{display:flex;justify-content:flex-end;align-items:center;gap:12px}
+.conn{display:inline-flex;align-items:center;gap:6px;font:600 12px/1 var(--font-ui);padding:5px 10px;border-radius:999px;white-space:nowrap;background:var(--surface-raised);color:var(--text-muted);border:1px solid var(--border-card)}
+.conn i{width:7px;height:7px;border-radius:50%;background:currentColor}
+.conn.on{background:var(--live-bg);color:var(--live-500);border-color:var(--border-live)}
+.conn.off{color:var(--transfer-500);border-color:rgba(255,77,77,.5)}
+
+/* Buttons */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;font:600 14px/1 var(--font-ui);padding:9px 14px;border-radius:8px;cursor:pointer;transition:var(--t-hover);border:1px solid var(--border-card);background:var(--surface-raised);color:var(--text-body)}
+.btn:hover{background:var(--ink-750);border-color:var(--border-strong)}
+.btn.primary{background:var(--violet-500);border-color:var(--violet-500);color:#fff}
+.btn.primary:hover{background:var(--violet-400);border-color:var(--violet-400)}
+.btn.primary:active{background:var(--violet-600)}
+.btn.ghost{background:transparent;border-color:transparent;color:var(--text-muted)}
+.btn.ghost:hover{background:var(--surface-raised);color:var(--text-strong)}
+.btn.sm{font-size:13px;padding:7px 12px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+
+/* Layout */
+.wrap{max-width:1280px;margin:0 auto;padding:24px;display:grid;grid-template-columns:1.5fr 1fr;gap:20px;min-height:calc(100vh - 72px)}
+.card{background:var(--surface-card);border:1px solid var(--border-card);border-radius:12px;box-shadow:var(--shadow-card)}
+.col{display:flex;flex-direction:column;gap:20px;min-width:0}
+.section-h{display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding:16px 20px;border-bottom:1px solid var(--border-hairline)}
+.section-h h2{font:700 18px/1.25 var(--font-display)}
+.section-h .sub{font-size:13px;color:var(--text-muted)}
+
+/* Hand stage */
+.stage{position:relative;overflow:hidden;padding:32px 24px 28px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:18px;border-radius:16px}
+.stage::before{content:"";position:absolute;inset:0;background:linear-gradient(to top,rgba(107,0,166,.55) 0%,rgba(70,0,110,.22) 40%,rgba(10,10,12,0) 80%);opacity:0;transition:opacity 320ms var(--ease-out);pointer-events:none}
+.stage.raised::before{opacity:1}
+.stage.raised{border-color:var(--border-violet);box-shadow:var(--shadow-violet)}
+.stage > *{position:relative}
+.eyebrow{font:600 12px/1 var(--font-ui);letter-spacing:.06em;text-transform:uppercase;color:var(--text-accent)}
+.stage h1{font:700 36px/1.15 var(--font-display);text-wrap:balance}
+.stage p{margin:0;color:var(--text-muted);max-width:44ch}
+.hand-btn{width:200px;height:200px;border-radius:50%;cursor:pointer;display:grid;place-items:center;border:2px solid var(--border-strong);background:var(--surface-raised);color:var(--text-muted);transition:var(--t-hover),box-shadow 200ms var(--ease),transform 140ms var(--ease)}
+.hand-btn .icon{width:88px;height:88px;stroke-width:1.6;transition:transform 320ms var(--ease-out)}
+.hand-btn:hover{border-color:var(--border-violet);color:var(--text-strong);background:var(--ink-750)}
+.hand-btn:active{transform:scale(.98)}
+.hand-btn.on{background:var(--violet-500);border-color:var(--violet-300);color:#fff;box-shadow:0 0 0 8px rgba(167,0,255,.18),0 0 48px rgba(167,0,255,.55)}
+.hand-btn.on .icon{transform:rotate(-12deg) translateY(-4px)}
+.hand-btn.on:hover{background:var(--violet-400)}
+.kbd{font:600 12px/1 var(--font-mono,ui-monospace,monospace);padding:3px 6px;border-radius:4px;border:1px solid var(--border-strong);color:var(--text-muted);background:var(--ink-900)}
+.hint{font-size:13px;color:var(--text-faint)}
+
+/* Queue */
+.list{list-style:none;margin:0;padding:8px}
+.row{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:8px;transition:var(--t-hover)}
+.row + .row{margin-top:2px}
+.rank{font:800 20px/1 var(--font-display);color:var(--text-faint);width:30px;text-align:right}
+.row.first{background:var(--surface-violet-soft);border:1px solid var(--border-violet)}
+.row.first .rank{color:var(--violet-300)}
+.avatar{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font:700 14px/1 var(--font-display);color:#fff;flex:none;background:var(--violet-800)}
+.who{flex:1;min-width:0}
+.who .n{font:600 16px/1.25 var(--font-ui);color:var(--text-strong);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.who .m{font-size:13px;color:var(--text-muted)}
+.badge{display:inline-flex;align-items:center;gap:6px;font:600 12px/1 var(--font-ui);padding:5px 10px;border-radius:999px;white-space:nowrap}
+.badge.violet{background:var(--violet-400);color:#fff}
+.badge.soft{background:var(--surface-violet-soft);color:var(--violet-300);border:1px solid var(--border-violet)}
+.badge.live{background:var(--live-bg);color:var(--live-500);border:1px solid var(--border-live)}
+.badge.neutral{background:var(--surface-raised);color:var(--text-muted);border:1px solid var(--border-card)}
+.empty{padding:22px 20px;color:var(--text-faint);font-size:14px;text-align:center}
+.people{display:flex;flex-wrap:wrap;gap:8px;padding:16px 20px}
+.chip{display:inline-flex;align-items:center;gap:8px;padding:6px 12px 6px 6px;border-radius:999px;background:var(--surface-raised);border:1px solid var(--border-card);font:600 14px/1 var(--font-ui);color:var(--text-body)}
+.chip .avatar{width:24px;height:24px;font-size:11px}
+.chip.hand{border-color:var(--border-violet);background:var(--surface-violet-soft);color:#fff}
+.chip.me{color:var(--violet-300)}
+
+/* Chat */
+.chat{display:flex;flex-direction:column;min-height:0;height:calc(100vh - 72px - 48px);position:sticky;top:96px}
+.msgs{flex:1;overflow-y:auto;padding:12px 16px;display:flex;flex-direction:column;gap:10px;scroll-behavior:smooth}
+.msg{display:flex;gap:10px;align-items:flex-start}
+.msg .avatar{width:30px;height:30px;font-size:12px;margin-top:2px}
+.msg .body{min-width:0}
+.msg .head{display:flex;gap:8px;align-items:baseline}
+.msg .head b{font:600 14px/1.25 var(--font-ui);color:var(--text-strong)}
+.msg .head time{font-size:12px;color:var(--text-faint)}
+.msg .text{font-size:15px;color:var(--text-body);white-space:pre-wrap;overflow-wrap:anywhere}
+.msg.mine .head b{color:var(--violet-300)}
+.sys{font-size:13px;color:var(--text-faint);text-align:center;padding:2px 0}
+.sys b{color:var(--text-muted);font-weight:600}
+.composer{display:flex;gap:8px;padding:12px;border-top:1px solid var(--border-hairline)}
+.input{flex:1;min-width:0;font:400 15px/1.3 var(--font-ui);color:var(--text-strong);background:var(--ink-900);border:1px solid var(--border-card);border-radius:999px;padding:11px 16px;transition:var(--t-hover)}
+.input::placeholder{color:var(--text-faint)}
+.input:hover{border-color:var(--border-strong)}
+.input:focus{outline:none;border-color:var(--violet-400)}
+
+/* Join */
+.join{position:fixed;inset:0;z-index:50;display:grid;place-items:center;padding:24px;background:rgba(0,0,0,.6);backdrop-filter:blur(6px)}
+.join .card{width:100%;max-width:420px;padding:28px;box-shadow:var(--shadow-pop);display:flex;flex-direction:column;gap:16px;border-radius:16px}
+.join img{width:56px;height:56px}
+.join h2{font:700 24px/1.25 var(--font-display)}
+.join p{margin:0;color:var(--text-muted);font-size:15px}
+.join label{font:600 13px/1 var(--font-ui);color:var(--text-muted)}
+.join .input{border-radius:8px}
+.hidden{display:none!important}
+
+/* Toast */
+.toasts{position:fixed;left:50%;top:84px;transform:translateX(-50%);z-index:40;display:flex;flex-direction:column;gap:8px;align-items:center;pointer-events:none}
+.toast{display:flex;align-items:center;gap:10px;padding:12px 18px;border-radius:12px;background:var(--violet-500);color:#fff;font:600 16px/1.2 var(--font-ui);box-shadow:var(--shadow-pop),0 0 32px rgba(167,0,255,.5);animation:tin 320ms var(--ease-out)}
+@keyframes tin{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none}}
+.flash{animation:flash 1.2s var(--ease) 2}
+@keyframes flash{0%,100%{box-shadow:var(--shadow-card)}50%{box-shadow:0 0 0 2px var(--violet-400),0 0 40px rgba(167,0,255,.45)}}
+
+@media (hover:none){.hint{display:none}}
+@media (max-width:900px){
+  .wrap{grid-template-columns:1fr;padding:16px;gap:16px}
+  .chat{position:static;height:70vh}
+  .nav{padding:0 16px;grid-template-columns:auto 1fr auto}
+  .nav-left{display:none}
+  .nav{grid-template-columns:auto 1fr;gap:8px}
+  .nav img{height:20px;margin:0}
+  .nav-right{gap:6px}
+  #copyBtn span{display:none}
+  .conn span{display:none}
+  .conn{padding:7px}
+  .stage h1{font-size:28px}
+  .hand-btn{width:170px;height:170px}
+  .hand-btn .icon{width:76px;height:76px}
+}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-hand" viewBox="0 0 24 24"><path d="M18 11V6a2 2 0 0 0-2-2a2 2 0 0 0-2 2"/><path d="M14 10V4a2 2 0 0 0-2-2a2 2 0 0 0-2 2v2"/><path d="M10 10.5V6a2 2 0 0 0-2-2a2 2 0 0 0-2 2v8"/><path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15"/></symbol>
+  <symbol id="i-send" viewBox="0 0 24 24"><path d="M14.536 21.686a.5.5 0 0 0 .937-.024l6.5-19a.496.496 0 0 0-.635-.635l-19 6.5a.5.5 0 0 0-.024.937l7.93 3.18a2 2 0 0 1 1.112 1.11z"/><path d="m21.854 2.147-10.94 10.939"/></symbol>
+  <symbol id="i-link" viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></symbol>
+  <symbol id="i-bell" viewBox="0 0 24 24"><path d="M10.268 21a2 2 0 0 0 3.464 0"/><path d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326"/></symbol>
+  <symbol id="i-bell-off" viewBox="0 0 24 24"><path d="M10.268 21a2 2 0 0 0 3.464 0"/><path d="M17 17H4a1 1 0 0 1-.74-1.673C4.59 13.956 6 12.499 6 8a6 6 0 0 1 .258-1.742"/><path d="m2 2 20 20"/><path d="M8.668 3.01A6 6 0 0 1 18 8c0 2.687.77 4.653 1.707 6.05"/></symbol>
+</svg>
+
+<header class="nav">
+  <div class="nav-left"><span class="room-l">Místnost</span> <b id="roomName">studio</b></div>
+  <img src="noscope-wordmark.png" alt="NOSCOPE">
+  <div class="nav-right">
+    <button class="btn ghost sm" id="soundBtn" title="Zvuk upozornění"><svg class="icon"><use href="#i-bell"/></svg></button>
+    <button class="btn sm" id="copyBtn"><svg class="icon"><use href="#i-link"/></svg><span>Kopírovat odkaz</span></button>
+    <span class="conn" id="conn"><i></i><span>Připojuji…</span></span>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="col">
+    <section class="card stage" id="stage">
+      <span class="eyebrow">NOSCOPE Podcast</span>
+      <h1 id="stageTitle">Chceš něco říct?</h1>
+      <p id="stageSub">Klikni na ruku a ostatní hned uvidí, že se hlásíš. Až domluvíš, klikni znovu.</p>
+      <button class="hand-btn" id="handBtn" aria-pressed="false" aria-label="Přihlásit se o slovo"><svg class="icon"><use href="#i-hand"/></svg></button>
+      <span class="hint">Zkratka: <span class="kbd">mezerník</span> mimo chat</span>
+    </section>
+
+    <section class="card">
+      <div class="section-h"><h2>Pořadí</h2><span class="sub" id="queueSub">Kdo se hlásí, podle času</span></div>
+      <ul class="list" id="queue"></ul>
+      <div class="section-h" style="border-top:1px solid var(--border-hairline);border-bottom:0;padding-bottom:0">
+        <h2>Ve studiu</h2><button class="btn ghost sm" id="clearBtn">Stáhnout všechny ruce</button>
+      </div>
+      <div class="people" id="people"></div>
+    </section>
+  </div>
+
+  <aside class="card chat">
+    <div class="section-h"><h2>Chat</h2><span class="sub" id="chatSub">Jen pro lidi v místnosti</span></div>
+    <div class="msgs" id="msgs"></div>
+    <form class="composer" id="composer" autocomplete="off">
+      <input class="input" id="msgInput" maxlength="500" placeholder="Napiš zprávu…">
+      <button class="btn primary" type="submit" aria-label="Odeslat"><svg class="icon"><use href="#i-send"/></svg></button>
+    </form>
+  </aside>
+</main>
+
+<div class="join" id="join">
+  <form class="card" id="joinForm" autocomplete="off">
+    <img src="noscope-mark-512.png" alt="">
+    <h2>Vstup do studia</h2>
+    <p>Napiš jméno, pod kterým tě ostatní uvidí.</p>
+    <label for="nameInput">Jméno</label>
+    <input class="input" id="nameInput" maxlength="24" placeholder="Např. Huhy" required>
+    <button class="btn primary" type="submit" style="padding:12px 20px;font-size:16px">Vstoupit</button>
+  </form>
+</div>
+
+<div class="toasts" id="toasts"></div>
+
+<script src="https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js"></script>
+<script>
+(() => {
+  const BROKER = "wss://broker.emqx.io:8084/mqtt";
+  const NS = "noscope-podcast-hand-v1-k7q2";
+  const params = new URLSearchParams(location.search);
+  const room = (params.get("room") || "studio").toLowerCase().replace(/[^a-z0-9-]/g, "").slice(0, 32) || "studio";
+  const T = `${NS}/${room}`;
+  const $ = (id) => document.getElementById(id);
+
+  let myId = sessionStorage.getItem("nsc-id");
+  if (!myId) { myId = Math.random().toString(36).slice(2, 10); sessionStorage.setItem("nsc-id", myId); }
+  let myName = "";
+  const savedName = localStorage.getItem("nsc-name") || "";
+  let myHand = null;               // timestamp when raised
+  let sound = localStorage.getItem("nsc-sound") !== "0";
+  const peers = new Map();         // id -> {id,name,hand,at}
+  const HIST_KEY = `nsc-chat-${room}`;
+  let history = [];
+  try { history = JSON.parse(localStorage.getItem(HIST_KEY) || "[]"); } catch { history = []; }
+  const seen = new Set(history.map(m => m.id));
+  let client = null;
+
+  $("roomName").textContent = room;
+
+  // ---------- helpers ----------
+  const COLORS = ["#7000ab","#8f00da","#4e0077","#b93cff","#e8542a","#22b769","#4da3ff","#c2410c"];
+  const colorFor = (s) => { let h = 0; for (const c of s) h = (h * 31 + c.charCodeAt(0)) >>> 0; return COLORS[h % COLORS.length]; };
+  const initials = (n) => n.trim().split(/\s+/).map(w => w[0]).join("").slice(0, 2).toUpperCase() || "?";
+  const avatar = (name, id) => { const a = document.createElement("span"); a.className = "avatar"; a.textContent = initials(name); a.style.background = colorFor(id || name); return a; };
+  const hhmm = (t) => new Date(t).toLocaleTimeString("cs-CZ", { hour: "2-digit", minute: "2-digit" });
+  const ago = (t) => { const s = Math.max(0, Math.round((Date.now() - t) / 1000)); return s < 60 ? `před ${s} s` : `před ${Math.floor(s / 60)} min`; };
+  const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+
+  function toast(text) {
+    const t = el("div", "toast"); t.innerHTML = '<svg class="icon"><use href="#i-hand"/></svg>';
+    t.append(el("span", null, text)); $("toasts").append(t);
+    setTimeout(() => t.remove(), 3500);
+  }
+  let actx;
+  function ding() {
+    if (!sound) return;
+    try {
+      actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+      const now = actx.currentTime;
+      [880, 1320].forEach((f, i) => {
+        const o = actx.createOscillator(), g = actx.createGain();
+        o.type = "sine"; o.frequency.value = f; o.connect(g); g.connect(actx.destination);
+        const st = now + i * 0.12;
+        g.gain.setValueAtTime(0.0001, st); g.gain.exponentialRampToValueAtTime(0.25, st + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, st + 0.35);
+        o.start(st); o.stop(st + 0.4);
+      });
+    } catch {}
+  }
+  let titleTimer = null;
+  function flashTitle(text) {
+    if (!document.hidden) return;
+    clearInterval(titleTimer); let on = false; const base = "NOSCOPE Podcast — Hlásím se";
+    titleTimer = setInterval(() => { document.title = (on = !on) ? text : base; }, 900);
+  }
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) { clearInterval(titleTimer); document.title = "NOSCOPE Podcast — Hlásím se"; } });
+
+  // ---------- state & render ----------
+  function me() { return { id: myId, name: myName, hand: myHand, at: Date.now() }; }
+  function everyone() {
+    const list = [...peers.values()].filter(p => p.id !== myId && Date.now() - p.at < 300000);
+    if (myName) list.push(me());
+    return list;
+  }
+  function render() {
+    const all = everyone();
+    const queue = all.filter(p => p.hand).sort((a, b) => a.hand - b.hand);
+    // stage
+    const on = !!myHand;
+    $("handBtn").classList.toggle("on", on);
+    $("handBtn").setAttribute("aria-pressed", on);
+    $("stage").classList.toggle("raised", on);
+    if (on) {
+      const pos = queue.findIndex(p => p.id === myId) + 1;
+      $("stageTitle").textContent = pos === 1 ? "Jsi na řadě" : `Hlásíš se — ${pos}. v pořadí`;
+      $("stageSub").textContent = "Ostatní vidí tvoji ruku. Až domluvíš, klikni znovu a ruku stáhneš.";
+    } else {
+      $("stageTitle").textContent = "Chceš něco říct?";
+      $("stageSub").textContent = "Klikni na ruku a ostatní hned uvidí, že se hlásíš. Až domluvíš, klikni znovu.";
+    }
+    // queue
+    const q = $("queue"); q.replaceChildren();
+    $("queueSub").textContent = queue.length ? `${queue.length} ${queue.length === 1 ? "člověk se hlásí" : queue.length < 5 ? "lidi se hlásí" : "lidí se hlásí"}` : "Kdo se hlásí, podle času";
+    if (!queue.length) q.append(el("li", "empty", "Nikdo se zrovna nehlásí."));
+    queue.forEach((p, i) => {
+      const li = el("li", "row" + (i === 0 ? " first" : ""));
+      li.append(el("span", "rank", `${i + 1}.`), avatar(p.name, p.id));
+      const who = el("div", "who"); who.append(el("div", "n", p.name + (p.id === myId ? " (ty)" : "")), el("div", "m", `Hlásí se ${ago(p.hand)}`));
+      li.append(who);
+      if (i === 0) li.append(el("span", "badge violet", "Na řadě"));
+      const x = el("button", "btn ghost sm"); x.title = "Stáhnout ruku"; x.setAttribute("aria-label", `Stáhnout ruku: ${p.name}`);
+      x.innerHTML = '<svg class="icon"><use href="#i-x"/></svg>';
+      x.onclick = () => p.id === myId ? setHand(false) : send("cmd", { type: "lower", target: p.id, by: myName });
+      li.append(x);
+      q.append(li);
+    });
+    // people
+    const ppl = $("people"); ppl.replaceChildren();
+    all.sort((a, b) => a.name.localeCompare(b.name, "cs")).forEach(p => {
+      const c = el("span", "chip" + (p.hand ? " hand" : "") + (p.id === myId ? " me" : ""));
+      c.append(avatar(p.name, p.id), document.createTextNode(p.name + (p.id === myId ? " (ty)" : "")));
+      if (p.hand) { const s = document.createElementNS("http://www.w3.org/2000/svg", "svg"); s.setAttribute("class", "icon"); s.style.width = s.style.height = "16px"; s.innerHTML = '<use href="#i-hand"/>'; c.append(s); }
+      ppl.append(c);
+    });
+    if (!all.length) ppl.append(el("span", "hint", "Zatím nikdo."));
+  }
+  setInterval(render, 5000);
+
+  // ---------- chat ----------
+  function addMsg(m, scroll = true) {
+    if (!m || !m.id || seen.has(m.id)) return false;
+    seen.add(m.id);
+    history.push(m); history.sort((a, b) => a.t - b.t);
+    if (history.length > 200) history = history.slice(-200);
+    localStorage.setItem(HIST_KEY, JSON.stringify(history));
+    renderChat(scroll);
+    return true;
+  }
+  function renderChat(scroll = true) {
+    const box = $("msgs"); box.replaceChildren();
+    if (!history.length) box.append(el("div", "sys", "Zatím žádné zprávy. Napiš první."));
+    history.forEach(m => {
+      if (m.sys) { const d = el("div", "sys"); d.append(el("b", null, m.name), document.createTextNode(" " + m.text)); box.append(d); return; }
+      const row = el("div", "msg" + (m.from === myId ? " mine" : ""));
+      row.append(avatar(m.name, m.from));
+      const body = el("div", "body"), head = el("div", "head");
+      head.append(el("b", null, m.name), el("time", null, hhmm(m.t)));
+      body.append(head, el("div", "text", m.text)); row.append(body); box.append(row);
+    });
+    if (scroll) box.scrollTop = box.scrollHeight;
+  }
+  $("composer").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const text = $("msgInput").value.trim(); if (!text || !myName) return;
+    const m = { id: myId + "-" + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), from: myId, name: myName, text: text.slice(0, 500), t: Date.now() };
+    addMsg(m); send("chat", m); $("msgInput").value = "";
+  });
+
+  // ---------- mqtt ----------
+  function send(sub, obj, opts = {}) {
+    if (client && client.connected) client.publish(`${T}/${sub}`, obj == null ? "" : JSON.stringify(obj), { qos: 0, ...opts });
+  }
+  function announce() { if (myName) send(`p/${myId}`, me(), { retain: true, qos: 1 }); }
+  function setConn(state) {
+    const c = $("conn"); c.className = "conn" + (state === "on" ? " on" : state === "off" ? " off" : "");
+    c.lastChild.textContent = state === "on" ? "Online" : state === "off" ? "Offline" : "Připojuji…";
+  }
+  function connect() {
+    client = mqtt.connect(BROKER, {
+      clientId: `nsc_${myId}_${Math.random().toString(36).slice(2, 6)}`,
+      keepalive: 60, reconnectPeriod: 2000, connectTimeout: 10000, clean: true,
+      will: { topic: `${T}/p/${myId}`, payload: "", retain: true, qos: 1 },
+    });
+    client.on("connect", () => {
+      setConn("on");
+      client.subscribe([`${T}/p/+`, `${T}/chat`, `${T}/cmd`, `${T}/syncreq`, `${T}/sync/${myId}`], { qos: 1 }, () => {
+        announce();
+        send("syncreq", { from: myId });
+      });
+    });
+    client.on("reconnect", () => setConn("wait"));
+    client.on("offline", () => setConn("off"));
+    client.on("close", () => setConn("off"));
+    client.on("error", () => setConn("off"));
+    client.on("message", (topic, payload) => {
+      const sub = topic.slice(T.length + 1);
+      let data = null;
+      if (payload.length) { try { data = JSON.parse(payload.toString()); } catch { return; } }
+      if (sub.startsWith("p/")) {
+        const id = sub.slice(2);
+        if (id === myId) return;
+        const prev = peers.get(id);
+        if (!data || !data.name) {
+          if (prev && prev.hand == null) {} // quiet leave
+          peers.delete(id); render(); return;
+        }
+        data.at = Date.now();
+        data.name = String(data.name).slice(0, 24);
+        if (!prev) {
+          if (myName && peersReady) addMsg({ id: `j-${id}-${Math.floor(Date.now() / 60000)}`, sys: true, name: data.name, text: "je ve studiu", t: Date.now() });
+        }
+        if (data.hand && (!prev || !prev.hand) && peersReady && Date.now() - data.hand < 30000) {
+          toast(`${data.name} se hlásí o slovo`); ding(); flashTitle(`${data.name} se hlásí o slovo`);
+          $("queue").parentElement.classList.remove("flash"); void $("queue").offsetWidth; $("queue").parentElement.classList.add("flash");
+        }
+        peers.set(id, data); render();
+      } else if (sub === "chat") {
+        if (data && data.from !== myId && addMsg(data) && document.hidden) flashTitle(`Nová zpráva: ${data.name}`);
+      } else if (sub === "cmd" && data) {
+        if (data.type === "clear" || (data.type === "lower" && data.target === myId)) {
+          if (myHand) { setHand(false); toast(`${data.by || "Někdo"} ti stáhl ruku`); }
+        }
+      } else if (sub === "syncreq" && data && data.from !== myId) {
+        announce();
+        if (history.length) send(`sync/${data.from}`, history.filter(m => !m.sys).slice(-100));
+      } else if (sub === `sync/${myId}` && Array.isArray(data)) {
+        data.forEach(m => addMsg(m, false)); renderChat();
+      }
+    });
+  }
+  // Suppress "joined"/hand notifications for the retained snapshot received on connect
+  let peersReady = false;
+  setTimeout(() => { peersReady = true; }, 2500);
+  // heartbeat
+  setInterval(announce, 10000);
+  window.addEventListener("pagehide", () => { try { send(`p/${myId}`, null, { retain: true }); } catch {} });
+
+  // ---------- actions ----------
+  function setHand(on) {
+    myHand = on ? Date.now() : null;
+    announce(); render();
+  }
+  $("handBtn").onclick = () => setHand(!myHand);
+  document.addEventListener("keydown", (e) => {
+    if (e.code !== "Space" || e.repeat) return;
+    const t = e.target; if (t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.tagName === "BUTTON")) return;
+    if (!myName) return;
+    e.preventDefault(); setHand(!myHand);
+  });
+  $("clearBtn").onclick = () => { send("cmd", { type: "clear", by: myName }); if (myHand) setHand(false); };
+  function paintSound() { $("soundBtn").innerHTML = `<svg class="icon"><use href="#i-${sound ? "bell" : "bell-off"}"/></svg>`; $("soundBtn").title = sound ? "Zvuk zapnutý" : "Zvuk vypnutý"; }
+  $("soundBtn").onclick = () => { sound = !sound; localStorage.setItem("nsc-sound", sound ? "1" : "0"); paintSound(); if (sound) ding(); };
+  paintSound();
+  $("copyBtn").onclick = async () => {
+    const url = location.origin + location.pathname + (room !== "studio" ? `?room=${room}` : "");
+    try { await navigator.clipboard.writeText(url); } catch { prompt("Zkopíruj odkaz:", url); return; }
+    $("copyBtn").lastChild.textContent = "Zkopírováno"; setTimeout(() => $("copyBtn").lastChild.textContent = "Kopírovat odkaz", 1600);
+  };
+
+  // ---------- join ----------
+  function enter(name) {
+    myName = name.trim().slice(0, 24); localStorage.setItem("nsc-name", myName);
+    $("join").classList.add("hidden");
+    announce(); send("syncreq", { from: myId }); render();
+  }
+  $("nameInput").value = savedName;
+  $("joinForm").addEventListener("submit", (e) => { e.preventDefault(); if ($("nameInput").value.trim()) { enter($("nameInput").value); try { actx = actx || new (window.AudioContext || window.webkitAudioContext)(); } catch {} } });
+  setTimeout(() => $("nameInput").focus(), 50);
+
+  renderChat(); render();
+  if (typeof mqtt === "undefined") { setConn("off"); return; }
+  connect();
+})();
+</script>
+</body>
+</html>
